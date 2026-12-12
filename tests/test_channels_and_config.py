@@ -48,6 +48,14 @@ class TestChannelsAndConfig(unittest.TestCase):
         self.assertEqual(len(eg007), 1)
         self.assertIn("mybrand.example/blog/fix", eg007[0].message)
 
+    def test_forum_link_flagged_in_public_blog_but_allowed_when_disabled(self) -> None:
+        draft = "People discussed this setup in https://www.reddit.com/r/LocalLLaMA/comments/abc123/test.\n"
+        rep = analyze_text(draft, channel="blog")
+        self.assertTrue(any(f.gate_id == "EG007" and "Forum/community link" in f.message for f in rep.findings))
+
+        rep_allowed = analyze_text(draft, channel="blog", config=GatesConfig(disallow_forum_links=False))
+        self.assertFalse(any(f.gate_id == "EG007" for f in rep_allowed.findings))
+
     def test_config_file_loading(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cfg_path = Path(tmp) / "gates.json"

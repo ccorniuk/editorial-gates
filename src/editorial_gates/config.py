@@ -35,6 +35,7 @@ class GatesConfig:
     extra_banned_phrases: dict[str, str] = field(default_factory=dict)
     extra_front_door_jargon: list[str] = field(default_factory=list)
     owned_domains: list[str] = field(default_factory=list)
+    disallow_forum_links: bool = True
     ignore_gates: set[str] = field(default_factory=set)
 
     @classmethod
@@ -72,7 +73,7 @@ class GatesConfig:
             "linkedin_fold_chars",
         }
         float_fields = {"max_em_dashes_per_250_words"}
-        bool_fields = {"allow_emojis", "flag_question_hooks"}
+        bool_fields = {"allow_emojis", "flag_question_hooks", "disallow_forum_links"}
 
         for k, v in data.items():
             if k in int_fields and isinstance(v, int) and not isinstance(v, bool):
@@ -114,5 +115,6 @@ class GatesConfig:
             "extra_banned_phrases": {},
             "extra_front_door_jargon": [],
             "owned_domains": [],
+            "disallow_forum_links": self.disallow_forum_links,
             "ignore_gates": [],
         }

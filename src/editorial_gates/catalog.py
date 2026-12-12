@@ -11,7 +11,7 @@ GATE_CATALOG: dict[str, GateMeta] = {
     "EG004": GateMeta("EG004", "error", "evidence", "Weasel attribution and uncited precision claims"),
     "EG005": GateMeta("EG005", "warning", "rhythm", "Paragraph AI clusters, uniform rhythm, bold-list/em-dash tells"),
     "EG006": GateMeta("EG006", "warning", "packaging", "Front-door title jargon, hook fold, engagement-bait CTA"),
-    "EG007": GateMeta("EG007", "warning", "links", "Owned-domain links missing UTM parameters in social/email copy"),
+    "EG007": GateMeta("EG007", "warning", "links", "Owned-domain UTM checks and forum/community link hygiene"),
 }
 
 # EG001: High-signal AI action verbs & era markers -> concrete replacement
@@ -170,3 +170,15 @@ ENGAGEMENT_BAIT_PATTERNS: list[str] = [
     r"\bshare\s+this\s+with\s+someone\s+who\s+needs\s+to\s+hear\s+this\b",
     r"\bsmash\s+that\s+(?:like|subscribe)\b",
 ]
+
+DEFAULT_FORUM_DOMAINS: tuple[str, ...] = (
+    "reddit.com",
+    "old.reddit.com",
+    "quora.com",
+    "stackoverflow.com",
+    "stackexchange.com",
+    "news.ycombinator.com",
+    "community.openai.com",
+    "discord.gg",
+    "discord.com",
+)

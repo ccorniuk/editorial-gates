@@ -14,6 +14,7 @@ from editorial_gates.catalog import (
     AI_CONSTRUCTIONS,
     BANNED_CLOSERS,
     BANNED_OPENERS,
+    DEFAULT_FORUM_DOMAINS,
     DEFAULT_FRONT_DOOR_JARGON,
     ENGAGEMENT_BAIT_PATTERNS,
     FILLER_TRANSITIONS,
@@ -578,17 +579,31 @@ def analyze_text(
                 )
             )
 
-    # EG007: Owned-domain UTM compliance for non-website channels
-    if cfg.owned_domains and ch in ("linkedin", "social", "email", "youtube", "shorts", "tiktok"):
-        seen_urls: set[str] = set()
-        for line_no, line in enumerate(clean_lines, start=1):
-            for um in _URL_RE.finditer(line):
-                raw_url = um.group(0).rstrip(".,;:)")
-                if raw_url in seen_urls:
-                    continue
-                seen_urls.add(raw_url)
-                parsed = urlparse(raw_url)
-                host = (parsed.hostname or "").lower()
+    # EG007: Owned-domain UTM compliance + no forum/community links in public copy
+    seen_urls: set[str] = set()
+    for line_no, line in enumerate(clean_lines, start=1):
+        for um in _URL_RE.finditer(line):
+            raw_url = um.group(0).rstrip(".,;:)")
+            if raw_url in seen_urls:
+                continue
+            seen_urls.add(raw_url)
+            parsed = urlparse(raw_url)
+            host = (parsed.hostname or "").lower()
+
+            if cfg.disallow_forum_links and ch != "docs":
+                if any(host == fdom or host.endswith("." + fdom) for fdom in DEFAULT_FORUM_DOMAINS):
+                    _emit(
+                        Finding(
+                            gate_id="EG007",
+                            severity="warning",
+                            message=f"Forum/community link `{raw_url}` found in public {ch} copy.",
+                            line=line_no,
+                            matched_text=raw_url,
+                            suggestion="Answer the question directly and cite the original primary source (docs, study, or vendor announcement) instead of linking readers to a forum thread.",
+                        )
+                    )
+
+            if cfg.owned_domains and ch in ("linkedin", "social", "email", "youtube", "shorts", "tiktok"):
                 if any(host == dom or host.endswith("." + dom) for dom in cfg.owned_domains):
                     if "utm_source=" not in (parsed.query or "").lower():
                         _emit(
