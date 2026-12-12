@@ -390,6 +390,8 @@ def analyze_text(
 
     all_sentences: list[str] = []
     for para in paragraphs:
+        sents = _split_sentences(para.text)
+        all_sentences.extend(sents)
         if para.is_bullet_block:
             continue
         words_in_para = len(_strip_markdown_noise(para.text).split())
@@ -405,8 +407,6 @@ def analyze_text(
                 )
             )
 
-        sents = _split_sentences(para.text)
-        all_sentences.extend(sents)
         lens = [len(s.split()) for s in sents]
         if len(lens) >= cfg.uniform_sentence_run:
             # Check for N consecutive sentences within `uniform_sentence_spread` words of each other
@@ -459,11 +459,11 @@ def analyze_text(
             )
         )
 
-    # Em-dash and emoji density across prose
-    prose_only = _strip_markdown_noise(clean_text)
-    total_words = len(prose_only.split())
-    em_dashes = prose_only.count("\u2014")
-    emojis = len(_EMOJI_RE.findall(prose_only))
+    # Em-dash and emoji density across body paragraphs (excludes Markdown headings and tables)
+    body_prose = _strip_markdown_noise("\n\n".join(p.text for p in paragraphs))
+    total_words = len(body_prose.split())
+    em_dashes = body_prose.count("\u2014")
+    emojis = len(_EMOJI_RE.findall(body_prose))
 
     if ch in ("linkedin", "shorts", "tiktok", "social"):
         if em_dashes > cfg.max_em_dashes_short:
@@ -567,7 +567,7 @@ def analyze_text(
 
     # Engagement-bait CTAs across any channel
     for eb_pat in ENGAGEMENT_BAIT_PATTERNS:
-        m = re.search(eb_pat, prose_only, flags=re.IGNORECASE)
+        m = re.search(eb_pat, body_prose, flags=re.IGNORECASE)
         if m:
             _emit(
                 Finding(

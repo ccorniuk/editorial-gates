@@ -52,6 +52,23 @@ class TestCLIAndFormatters(unittest.TestCase):
             self.assertIn("# Editorial Quality Gate Report", md_text)
             self.assertIn("EG001", md_text)
 
+    def test_title_only_does_not_block_on_non_tty_stdin(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main(
+                [
+                    "check",
+                    "--channel",
+                    "youtube",
+                    "--title",
+                    "How I Fixed Context Bleed in My MCP Harness",
+                    "--strict",
+                    "--no-color",
+                ]
+            )
+        self.assertEqual(rc, 1)
+        self.assertIn("EG006", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

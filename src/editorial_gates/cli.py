@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # check
     p_chk = sub.add_parser("check", help="Run editorial quality gates on a Markdown/text file or --title.")
-    p_chk.add_argument("file", nargs="?", type=Path, default=None, help="Markdown or text draft to review (omit to read stdin or audit --title only).")
+    p_chk.add_argument("file", nargs="?", default=None, help="Markdown/text draft path, or '-' to read stdin (omit when auditing --title only).")
     p_chk.add_argument(
         "--channel",
         choices=("blog", "article", "linkedin", "youtube", "shorts", "tiktok", "email", "docs"),
@@ -82,7 +82,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     # command == "check"
-    search_dir = args.file.parent if args.file is not None else Path.cwd()
+    file_arg: str | None = args.file
+    file_path = Path(file_arg) if (file_arg is not None and file_arg != "-") else None
+    search_dir = file_path.parent if file_path is not None else Path.cwd()
     try:
         config = GatesConfig.load(config_path=args.config, search_dir=search_dir)
     except ValueError as exc:
@@ -99,13 +101,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         if cleaned_dom and cleaned_dom not in config.owned_domains:
             config.owned_domains.append(cleaned_dom)
 
-    if args.file is not None:
-        if not args.file.is_file():
-            print(f"editorial-gates: error: file not found: {args.file}", file=sys.stderr)
+    if file_path is not None:
+        if not file_path.is_file():
+            print(f"editorial-gates: error: file not found: {file_path}", file=sys.stderr)
             return 2
-        raw_text = args.file.read_text(encoding="utf-8", errors="replace")
-        source_label = str(args.file)
-    elif args.title and sys.stdin.isatty():
+        raw_text = file_path.read_text(encoding="utf-8", errors="replace")
+        source_label = str(file_path)
+    elif file_arg == "-":
+        raw_text = sys.stdin.read()
+        source_label = "<stdin>"
+    elif args.title:
         raw_text = ""
         source_label = "<title>"
     else:
