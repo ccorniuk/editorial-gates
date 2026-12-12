@@ -1,0 +1,7 @@
+- id: editorial-gates
+  name: editorial-gates (anti-slop & packaging QA)
+  description: Run deterministic anti-slop, sentence-rhythm, citation, and front-door packaging checks on Markdown drafts.
+  entry: editorial-gates check --channel blog
+  language: python
+  types: [markdown]
+  require_serial: false

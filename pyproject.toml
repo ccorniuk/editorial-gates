@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "editorial-gates"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic anti-slop, sentence-rhythm, citation, and front-door packaging linter for drafts, blog posts, LinkedIn posts, and YouTube titles."
 readme = "README.md"
 license = { text = "MIT" }

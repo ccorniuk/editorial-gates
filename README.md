@@ -36,8 +36,9 @@ pip install git+https://github.com/ccorniuk/editorial-gates.git
 ## Quickstart
 
 ```bash
-# Audit a blog draft
+# Audit a single blog draft or an entire folder of Markdown drafts
 editorial-gates check draft.md --channel blog
+editorial-gates check posts/ --channel blog --strict
 
 # Audit a LinkedIn post (checks mobile hook fold, em-dash limit, emojis, UTMs)
 editorial-gates check post.md --channel linkedin --owned-domain example.com
@@ -107,6 +108,19 @@ Follows the 3-layer cross-agent pattern (validated in CI with [`skill-lint`](htt
 3. **Thin Repo Adapters (`AGENTS.md`, `CLAUDE.md`):** Minimal contributor rules.
 
 ---
+
+## Pre-Commit Hook
+
+Gate Markdown drafts automatically on `git commit` via `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/ccorniuk/editorial-gates
+    rev: v0.2.0
+    hooks:
+      - id: editorial-gates
+        args: ["--channel", "blog", "--strict"]
+```
 
 ## Configuration (`gates.json`)
 

@@ -69,6 +69,27 @@ class TestCLIAndFormatters(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("EG006", buf.getvalue())
 
+    def test_batch_directory_scan_json_and_exit_code(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            posts = Path(tmp) / "posts"
+            posts.mkdir()
+            (posts / "good.md").write_text(
+                "Last Friday I shipped a fix in 10 minutes. Everything passed cleanly.\n",
+                encoding="utf-8",
+            )
+            (posts / "bad.md").write_text(
+                "In today's world, studies show we must leverage cutting-edge seamless solutions.\n",
+                encoding="utf-8",
+            )
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = main(["check", str(posts), "--channel", "blog", "--format", "json"])
+            self.assertEqual(rc, 1)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(payload["batch_summary"]["files_checked"], 2)
+            self.assertEqual(payload["batch_summary"]["passed"], 1)
+            self.assertEqual(payload["batch_summary"]["failed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

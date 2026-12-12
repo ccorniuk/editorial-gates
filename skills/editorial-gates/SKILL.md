@@ -20,9 +20,10 @@ Audit written drafts and titles with `editorial-gates` before publishing. Never 
 
 ## Standard Workflow
 
-1. **Run quality gates against a draft:**
+1. **Run quality gates against a draft or an entire folder of drafts:**
    ```bash
    editorial-gates check draft.md --channel blog
+   editorial-gates check content/ --channel blog --strict
    ```
    Supported channels: `blog`, `article`, `linkedin`, `youtube`, `shorts`, `tiktok`, `email`, `docs`.
 
