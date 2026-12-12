@@ -1,0 +1,57 @@
+"""CLI and formatter integration tests for editorial-gates."""
+
+from __future__ import annotations
+
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from editorial_gates.cli import main
+
+
+class TestCLIAndFormatters(unittest.TestCase):
+    def test_list_gates_and_init(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main(["--list-gates"])
+        self.assertEqual(rc, 0)
+        self.assertIn("EG001", buf.getvalue())
+        self.assertIn("EG007", buf.getvalue())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_out = Path(tmp) / "gates.json"
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc2 = main(["init", "--output", str(cfg_out)])
+            self.assertEqual(rc2, 0)
+            self.assertTrue(cfg_out.is_file())
+
+    def test_check_json_markdown_and_strict_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            draft = Path(tmp) / "post.md"
+            draft.write_text("We can leverage this tool to make faster scripts.\n", encoding="utf-8")
+
+            # Warning only -> exit 0 without --strict
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = main(["check", str(draft), "--channel", "blog", "--format", "json"])
+            self.assertEqual(rc, 0)
+            data = json.loads(buf.getvalue())
+            self.assertEqual(data["summary"]["warnings"], 1)
+
+            # With --strict -> exit 1
+            md_out = Path(tmp) / "report.md"
+            rc_strict = main(
+                ["check", str(draft), "--channel", "blog", "--strict", "--format", "markdown", "--output", str(md_out)]
+            )
+            self.assertEqual(rc_strict, 1)
+            md_text = md_out.read_text(encoding="utf-8")
+            self.assertIn("# Editorial Quality Gate Report", md_text)
+            self.assertIn("EG001", md_text)
+
+
+if __name__ == "__main__":
+    unittest.main()

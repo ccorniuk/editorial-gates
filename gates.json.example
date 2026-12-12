@@ -1,0 +1,23 @@
+{
+  "cluster_threshold": 3,
+  "uniform_sentence_run": 3,
+  "uniform_sentence_spread": 5,
+  "max_bold_bullet_run": 4,
+  "max_em_dashes_short": 1,
+  "max_em_dashes_per_250_words": 2.0,
+  "max_paragraph_words": 95,
+  "allow_emojis": false,
+  "youtube_ideal_title_chars": 70,
+  "youtube_max_title_chars": 100,
+  "linkedin_fold_chars": 210,
+  "flag_question_hooks": false,
+  "brand_allowlist": [
+    "Systems That Work. No Hype. No Buzzwords. No BS."
+  ],
+  "extra_banned_phrases": {},
+  "extra_front_door_jargon": [],
+  "owned_domains": [
+    "example.com"
+  ],
+  "ignore_gates": []
+}
