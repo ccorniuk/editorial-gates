@@ -129,6 +129,18 @@ FILLER_TRANSITIONS: dict[str, str] = {
     r"\bmoving\s+forward\b": "next / from here",
 }
 
+# Mild English transitions: still flagged as style suggestions, but excluded from
+# AI-tell cluster counts and AI Detection Risk scoring.
+MILD_TRANSITIONS: frozenset[str] = frozenset(
+    {
+        r"\bfurthermore\b",
+        r"\bmoreover\b",
+        r"\badditionally\b",
+        r"\bin\s+order\s+to\b",
+        r"\bin\s+terms\s+of\b",
+    }
+)
+
 # EG004: Weasel attribution & uncited study markers
 WEASEL_ATTRIBUTIONS: list[str] = [
     r"\bhas\s+been\s+described\s+as\b",

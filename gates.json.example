@@ -1,7 +1,7 @@
 {
   "cluster_threshold": 3,
-  "uniform_sentence_run": 3,
-  "uniform_sentence_spread": 5,
+  "uniform_sentence_run": 5,
+  "uniform_sentence_spread": 3,
   "max_bold_bullet_run": 4,
   "max_em_dashes_short": 1,
   "max_em_dashes_per_250_words": 2.0,

@@ -14,7 +14,7 @@ Asking an LLM "does this sound like AI?" produces polite, inconsistent feedback.
 
 - **Cluster detection (not just single-word nitpicking):** One flagged word is noise. Three or more distinct AI tells in the same paragraph triggers an `EG005` **cluster error** telling you to rewrite the whole paragraph instead of doing synonym swaps.
 - **Concrete replacements on every flag:** Every flagged buzzword (`delve`, `leverage`, `game-changer`, `seamless`, `stands as a testament`) comes with a plain-English replacement.
-- **Sentence rhythm & burstiness math:** Catches monotonous runs where 3+ consecutive sentences fall within 5 words of each other, uniform `**Bold**: ...` bullet lists, and excessive em-dashes.
+- **Sentence rhythm & burstiness math:** Catches monotonous runs where 5+ consecutive sentences fall within 3 words of each other, uniform `**Bold**: ...` bullet lists, and excessive em-dashes.
 - **Evidence & false-precision checks:** Flags weasel attributions (*"studies show"*, *"experts agree"*) and uncited statistics (*"42% of teams"*) in articles when no inline link appears in the same sentence.
 - **Front-door packaging checks:** Catches insider jargon (*MCP, RevOps, RAG, agentic, orchestration, harness, context bleed*) leaking into YouTube titles or social hooks so technical terms stay in descriptions and tags where they belong.
 - **Owned-domain UTM reminders:** Flags links back to your own domains in LinkedIn/email/social copy when `?utm_source=` is missing (never invents fake UTMs).

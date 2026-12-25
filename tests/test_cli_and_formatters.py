@@ -90,6 +90,31 @@ class TestCLIAndFormatters(unittest.TestCase):
             self.assertEqual(payload["batch_summary"]["passed"], 1)
             self.assertEqual(payload["batch_summary"]["failed"], 1)
 
+    def test_cli_missing_config_returns_exit_2(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "nope.json"
+            rc = main(["check", "--config", str(missing), "--title", "Hello"])
+            self.assertEqual(rc, 2)
+
+    def test_cli_auto_discovers_root_gates_json_for_nested_draft(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            posts = root / "posts"
+            posts.mkdir()
+            (root / "gates.json").write_text(
+                json.dumps({"owned_domains": ["https://www.mybrand.test/"]}),
+                encoding="utf-8-sig",
+            )
+            draft = posts / "draft.md"
+            draft.write_text("Visit https://mybrand.test/guide today.\n", encoding="utf-8")
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = main(["check", str(draft), "--channel", "linkedin", "--format", "json"])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertTrue(any(f["gate_id"] == "EG007" for f in payload["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

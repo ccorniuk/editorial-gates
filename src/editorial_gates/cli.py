@@ -11,7 +11,7 @@ from typing import Sequence
 
 from editorial_gates import __version__
 from editorial_gates.analyzer import analyze_text
-from editorial_gates.config import GatesConfig
+from editorial_gates.config import GatesConfig, normalize_domain
 from editorial_gates.formatters import (
     format_gates_table,
     format_json,
@@ -141,7 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if cleaned:
                 config.ignore_gates.add(cleaned)
     for dom in args.owned_domain:
-        cleaned_dom = dom.strip().lower()
+        cleaned_dom = normalize_domain(dom)
         if cleaned_dom and cleaned_dom not in config.owned_domains:
             config.owned_domains.append(cleaned_dom)
 
