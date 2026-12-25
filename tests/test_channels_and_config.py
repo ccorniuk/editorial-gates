@@ -48,6 +48,34 @@ class TestChannelsAndConfig(unittest.TestCase):
         self.assertEqual(len(eg007), 1)
         self.assertIn("mybrand.example/blog/fix", eg007[0].message)
 
+    def test_linkedin_disallow_urls_and_first_comment(self) -> None:
+        cfg = GatesConfig(
+            owned_domains=["mybrand.example"],
+            linkedin_disallow_urls=True,
+            linkedin_disallow_first_comment=True,
+        )
+        bad_post = (
+            "I shipped a kill switch for two coding agents.\n\n"
+            "Read more at https://mybrand.example/kill-switch, visit mybrand.example, or check github.com/acme/repo.\n\n"
+            "Full write-up is in the first comment below.\n"
+        )
+        rep = analyze_text(bad_post, channel="linkedin", config=cfg)
+        errors = [f for f in rep.findings if f.severity == "error"]
+        self.assertTrue(any(f.gate_id == "EG007" and "https://mybrand.example/kill-switch" in f.message for f in errors))
+        self.assertTrue(any(f.gate_id == "EG007" and "URL/domain `mybrand.example`" in f.message for f in errors))
+        self.assertTrue(any(f.gate_id == "EG007" and "github.com/acme/repo" in f.message for f in errors))
+        self.assertTrue(any(f.gate_id == "EG006" and "first comment" in f.message.lower() for f in errors))
+        self.assertFalse(any("missing UTM" in f.message for f in rep.findings))
+
+        clean_post = (
+            "I shipped a kill switch for two coding agents.\n\n"
+            "One guard file outside the repo stops both runs the moment I drop the flag.\n\n"
+            "How are you stopping runaway loops?\n\n"
+            "#AIAgents #Automation\n"
+        )
+        clean_rep = analyze_text(clean_post, channel="linkedin", config=cfg)
+        self.assertEqual([f for f in clean_rep.findings if f.severity == "error"], [])
+
     def test_forum_link_flagged_in_public_blog_but_allowed_when_disabled(self) -> None:
         draft = "People discussed this setup in https://www.reddit.com/r/LocalLLaMA/comments/abc123/test.\n"
         rep = analyze_text(draft, channel="blog")

@@ -63,6 +63,8 @@ class GatesConfig:
     youtube_max_title_chars: int = 100
     linkedin_fold_chars: int = 210
     flag_question_hooks: bool = False
+    linkedin_disallow_urls: bool = False
+    linkedin_disallow_first_comment: bool = False
 
     # Custom dictionaries & allowlists
     brand_allowlist: list[str] = field(default_factory=list)
@@ -118,7 +120,13 @@ class GatesConfig:
         float_min_bounds: dict[str, float] = {
             "max_em_dashes_per_250_words": 0.0,
         }
-        bool_fields = {"allow_emojis", "flag_question_hooks", "disallow_forum_links"}
+        bool_fields = {
+            "allow_emojis",
+            "flag_question_hooks",
+            "disallow_forum_links",
+            "linkedin_disallow_urls",
+            "linkedin_disallow_first_comment",
+        }
 
         for k, v in data.items():
             if k in int_min_bounds and isinstance(v, int) and not isinstance(v, bool):
@@ -166,6 +174,8 @@ class GatesConfig:
             "youtube_max_title_chars": self.youtube_max_title_chars,
             "linkedin_fold_chars": self.linkedin_fold_chars,
             "flag_question_hooks": self.flag_question_hooks,
+            "linkedin_disallow_urls": self.linkedin_disallow_urls,
+            "linkedin_disallow_first_comment": self.linkedin_disallow_first_comment,
             "brand_allowlist": [],
             "extra_banned_phrases": {},
             "extra_front_door_jargon": [],

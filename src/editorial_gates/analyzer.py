@@ -786,16 +786,70 @@ def analyze_text(
             )
 
     # EG007: Owned-domain UTM compliance + no forum/community links in public copy
+    # Plus opt-in strict LinkedIn rules (no URLs/bare domains, no first-comment link drops).
+    if ch == "linkedin" and cfg.linkedin_disallow_first_comment:
+        li_first_comment_re = re.compile(
+            r"(?:\bfirst\s+comment\b|\blink(?:s)?\s+in\s+(?:the\s+)?comment|\bin\s+the\s+comments?\s+below\b|##\s*First\s+Comment)",
+            flags=re.IGNORECASE,
+        )
+        seen_fc_lines: set[int] = set()
+        for line_no, line in enumerate(clean_lines, start=1):
+            line_no_code = _strip_inline_code(line)
+            m_fc = li_first_comment_re.search(line_no_code)
+            if m_fc and line_no not in seen_fc_lines:
+                seen_fc_lines.add(line_no)
+                _emit(
+                    Finding(
+                        gate_id="EG006",
+                        severity="error",
+                        message=f"LinkedIn first-comment link drop phrasing detected: '{m_fc.group(0)}'.",
+                        line=line_no,
+                        matched_text=m_fc.group(0),
+                        suggestion="Remove all 'first comment' / comment-link references from LinkedIn posts. Keep links on Blog, X Reply, or YouTube Description.",
+                    )
+                )
+
+    li_bare_domain_re: re.Pattern[str] | None = None
+    if ch == "linkedin" and cfg.linkedin_disallow_urls:
+        bare_parts = [
+            r"github\.com/[^\s)\]>\"'`]+",
+            r"youtu\.be/[^\s)\]>\"'`]+",
+            r"youtube\.com/[^\s)\]>\"'`]+",
+            r"bit\.ly/[^\s)\]>\"'`]+",
+        ]
+        for dom in cfg.owned_domains:
+            bare_parts.append(re.escape(dom) + r"(?:/[^\s)\]>\"'`]*)?")
+        li_bare_domain_re = re.compile(
+            r"(?<![A-Za-z0-9_.-])(?:" + "|".join(bare_parts) + r")",
+            flags=re.IGNORECASE,
+        )
+
     seen_urls: set[str] = set()
+    seen_bare_domains: set[str] = set()
     for line_no, line in enumerate(clean_lines, start=1):
         line_no_code = _strip_inline_code(line)
+        full_url_spans: list[tuple[int, int]] = []
         for um in _URL_RE.finditer(line_no_code):
+            full_url_spans.append(um.span())
             raw_url = um.group(0).rstrip(_URL_TRAILING_STRIP)
             if not raw_url or raw_url in seen_urls:
                 continue
             seen_urls.add(raw_url)
             parsed = urlparse(raw_url)
             host = (parsed.hostname or "").lower()
+
+            if ch == "linkedin" and cfg.linkedin_disallow_urls:
+                _emit(
+                    Finding(
+                        gate_id="EG007",
+                        severity="error",
+                        message=f"URL `{raw_url}` is not allowed in LinkedIn posts.",
+                        line=line_no,
+                        matched_text=raw_url,
+                        suggestion="Remove all URLs from LinkedIn native posts. Keep links in Blog, X Reply, or YouTube Description.",
+                    )
+                )
+                continue
 
             if cfg.disallow_forum_links and ch != "docs":
                 if any(host == fdom or host.endswith("." + fdom) for fdom in DEFAULT_FORUM_DOMAINS):
@@ -825,6 +879,27 @@ def analyze_text(
                                 suggestion=f"Supply a UTM-tagged URL (e.g. `?utm_source={ch}&utm_medium=organic&utm_campaign=...`) before publishing.",
                             )
                         )
+
+        if li_bare_domain_re is not None:
+            for bm in li_bare_domain_re.finditer(line_no_code):
+                bstart, bend = bm.span()
+                if any(bstart >= us and bend <= ue for us, ue in full_url_spans):
+                    continue
+                bare = bm.group(0).rstrip(_URL_TRAILING_STRIP)
+                key = bare.lower()
+                if not bare or key in seen_bare_domains:
+                    continue
+                seen_bare_domains.add(key)
+                _emit(
+                    Finding(
+                        gate_id="EG007",
+                        severity="error",
+                        message=f"URL/domain `{bare}` is not allowed in LinkedIn posts.",
+                        line=line_no,
+                        matched_text=bare,
+                        suggestion="Remove all URLs and bare domain links from LinkedIn native posts. Keep links in Blog, X Reply, or YouTube Description.",
+                    )
+                )
 
     # AI Detection Risk Rating normalized by document length
     total_ai_tells = sum(len(v) for v in para_tells.values())
